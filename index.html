@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Ticket Booking</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+}
+
+header{
+background:#111827;
+padding:20px 8%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 5px 20px rgba(0,0,0,.4);
+}
+
+header h1{
+color:#ff4444;
+}
+
+button{
+cursor:pointer;
+border:none;
+}
+
+.container{
+width:90%;
+margin:40px auto;
+}
+
+/* Movies */
+
+.movies{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:25px;
+}
+
+.movie-card{
+background:#1e293b;
+border-radius:18px;
+overflow:hidden;
+transition:.3s;
+}
+
+.movie-card:hover{
+transform:translateY(-8px);
+box-shadow:0 10px 25px rgba(0,0,0,.4);
+}
+
+.movie-card img{
+width:100%;
+height:320px;
+object-fit:cover;
+}
+
+.movie-info{
+padding:20px;
+}
+
+.movie-info h2{
+margin-bottom:10px;
+}
+
+.movie-info p{
+font-size:14px;
+opacity:.8;
+margin-bottom:15px;
+}
+
+.select-btn{
+background:#ef4444;
+color:white;
+padding:12px;
+width:100%;
+border-radius:10px;
+font-size:16px;
+transition:.3s;
+}
+
+.select-btn:hover{
+background:#dc2626;
+}
+
+/* Booking */
+
+.booking{
+display:none;
+margin-top:50px;
+background:#111827;
+padding:30px;
+border-radius:20px;
+}
+
+.booking h2{
+margin-bottom:20px;
+}
+
+.options{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+margin-bottom:25px;
+}
+
+.options select{
+padding:12px;
+border-radius:10px;
+border:none;
+font-size:15px;
+}
+
+/* Screen */
+
+.screen{
+background:white;
+height:15px;
+width:80%;
+margin:30px auto;
+border-radius:100px;
+box-shadow:0 0 25px white;
+}
+
+.screen-text{
+text-align:center;
+margin-bottom:20px;
+color:#ddd;
+}
+
+/* Seats */
+
+.seats{
+display:grid;
+grid-template-columns:repeat(8,45px);
+gap:12px;
+justify-content:center;
+margin-bottom:30px;
+}
+
+.seat{
+height:40px;
+width:40px;
+background:#475569;
+border-radius:10px;
+transition:.3s;
+}
+
+.seat:hover{
+transform:scale(1.08);
+}
+
+.seat.selected{
+background:#22c55e;
+}
+
+.seat.booked{
+background:#ef4444;
+cursor:not-allowed;
+}
+
+.summary{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:20px;
+}
+
+.summary h3{
+font-size:22px;
+}
+
+.book-btn{
+padding:15px 40px;
+background:#22c55e;
+color:white;
+font-size:18px;
+border-radius:12px;
+}
+
+.book-btn:hover{
+background:#16a34a;
+}
+
+@media(max-width:600px){
+
+.seats{
+grid-template-columns:repeat(4,45px);
+}
+
+.summary{
+flex-direction:column;
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>🎬 CineBook</h1>
+</header>
+
+<div class="container">
+
+<div class="movies">
+
+<div class="movie-card">
+
+<img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700">
+
+<div class="movie-info">
+
+<h2>Avengers</h2>
+
+<p>Action • Adventure • Sci-Fi</p>
+
+<button class="select-btn" onclick="openBooking('Avengers')">
+Book Now
+</button>
+
+</div>
+
+</div>
+
+<div class="movie-card">
+
+<img src="https://images.unsplash.com/photo-1517602302552-471fe67acf66?w=700">
+
+<div class="movie-info">
+
+<h2>Interstellar</h2>
+
+<p>Sci-Fi • Drama</p>
+
+<button class="select-btn" onclick="openBooking('Interstellar')">
+Book Now
+</button>
+
+</div>
+
+</div>
+
+<div class="movie-card">
+
+<img src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=700">
+
+<div class="movie-info">
+
+<h2>Batman</h2>
+
+<p>Action • Crime</p>
+
+<button class="select-btn" onclick="openBooking('Batman')">
+Book Now
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="booking" id="booking">
+
+<h2 id="movieTitle"></h2>
+
+<div class="options">
+
+<select>
+<option>Today</option>
+<option>Tomorrow</option>
+<option>Saturday</option>
+<option>Sunday</option>
+</select>
+
+<select>
+<option>10:00 AM</option>
+<option>1:30 PM</option>
+<option>5:00 PM</option>
+<option>9:00 PM</option>
+</select>
+
+</div>
+
+<div class="screen"></div>
+
+<div class="screen-text">
+SCREEN
+</div>
+
+<div class="seats" id="seatContainer"></div>
+
+<div class="summary">
+
+<h3>
+Selected Seats:
+<span id="count">0</span>
+|
+₹<span id="total">0</span>
+</h3>
+
+<button class="book-btn">
+Confirm Booking
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const seatContainer=document.getElementById("seatContainer");
+
+const booked=[5,9,16,20,31];
+
+const price=250;
+
+let selected=[];
+
+for(let i=0;i<48;i++){
+
+let seat=document.createElement("div");
+
+seat.classList.add("seat");
+
+if(booked.includes(i))
+seat.classList.add("booked");
+
+seat.addEventListener("click",()=>{
+
+if(seat.classList.contains("booked")) return;
+
+seat.classList.toggle("selected");
+
+if(seat.classList.contains("selected")){
+
+selected.push(i);
+
+}else{
+
+selected=selected.filter(x=>x!==i);
+
+}
+
+updatePrice();
+
+});
+
+seatContainer.appendChild(seat);
+
+}
+
+function updatePrice(){
+
+document.getElementById("count").innerHTML=selected.length;
+
+document.getElementById("total").innerHTML=selected.length*price;
+
+}
+
+function openBooking(movie){
+
+document.getElementById("booking").style.display="block";
+
+document.getElementById("movieTitle").innerHTML="Booking : "+movie;
+
+window.scrollTo({
+
+top:document.body.scrollHeight,
+
+behavior:"smooth"
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
